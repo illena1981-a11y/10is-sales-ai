@@ -19,7 +19,7 @@ def day_bounds(report_date: date, timezone: str = "Europe/Moscow") -> tuple[int,
 async def collect_daily_snapshot(
     client: AmoReadOnlyClient,
     report_date: date,
-    timezone: str = "Asia/Omsk",
+    timezone: str = "Europe/Moscow",
 ) -> dict[str, Any]:
     """Collect raw CRM facts for a day; this function never writes to amoCRM."""
     date_from, date_to = day_bounds(report_date, timezone)
