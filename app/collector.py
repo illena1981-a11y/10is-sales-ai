@@ -37,16 +37,24 @@ async def collect_daily_snapshot(
         "leads_created": ("leads", date_from, date_to),
         "tasks_created": ("tasks", date_from, date_to),
         "events_created": ("events", date_from, date_to),
-        "talks_created": ("talks", date_from, date_to),
+        "talks": ("talks", None, None),
         "users": ("users", None, None),
         "pipelines": ("leads/pipelines", None, None),
     }
 
     for key, (collection, start, end) in requests.items():
         try:
-            result["collections"][key] = await client.get_collection(
+            items = await client.get_collection(
                 collection, date_from=start, date_to=end
             )
+            if key == "talks":
+                # The documented talks list endpoint does not expose date filters.
+                # Filter locally using its timestamps instead of sending unsupported filters.
+                items = [item for item in items if (
+                    date_from <= int(item.get("created_at", 0) or 0) <= date_to
+                    or date_from <= int(item.get("updated_at", 0) or 0) <= date_to
+                )]
+            result["collections"][key] = items
         except Exception as exc:
             # Do not log tokens or message bodies. Preserve the error category
             # so the report can mark the relevant metric as unavailable.
