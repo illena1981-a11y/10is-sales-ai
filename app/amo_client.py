@@ -12,6 +12,7 @@ class AmoReadOnlyClient:
         "events",
         "users",
         "leads/pipelines",
+        "talks",
     }
 
     def __init__(self, base_url: str, access_token: str) -> None:
