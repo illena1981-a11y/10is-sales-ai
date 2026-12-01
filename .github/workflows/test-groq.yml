@@ -1,0 +1,29 @@
+name: Test Groq API
+
+on:
+  workflow_dispatch:
+
+jobs:
+  groq-api-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Groq API key and model
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GROQ_API_KEY:-}" ]; then
+            echo "GROQ_API_KEY secret is missing."
+            exit 1
+          fi
+          response="$(curl --silent --show-error --fail-with-body \
+            https://api.groq.com/openai/v1/chat/completions \
+            -H "Authorization: Bearer ${GROQ_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "model": "qwen/qwen3.8-27b",
+              "messages": [{"role": "user", "content": "Reply with exactly: GROQ_OK"}],
+              "temperature": 0
+            }')"
+          echo "$response" | jq -e '.choices[0].message.content | type == "string" and length > 0' >/dev/null
+          echo "Groq API connection successful; model qwen/qwen3.8-27b responded."
