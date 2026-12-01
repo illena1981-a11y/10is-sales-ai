@@ -44,16 +44,18 @@ async def collect_daily_snapshot(
 
     for key, (collection, start, end) in requests.items():
         try:
-            items = await client.get_collection(
-                collection, date_from=start, date_to=end
-            )
             if key == "talks":
-                # The documented talks list endpoint does not expose date filters.
-                # Filter locally using its timestamps instead of sending unsupported filters.
+                # /api/v4/talks supports only talk/contact/entity/status filters,
+                # not created_at date filters. Read metadata and filter locally.
+                items = await client.get_collection(collection)
                 items = [item for item in items if (
                     date_from <= int(item.get("created_at", 0) or 0) <= date_to
                     or date_from <= int(item.get("updated_at", 0) or 0) <= date_to
                 )]
+            else:
+                items = await client.get_collection(
+                    collection, date_from=start, date_to=end
+                )
             result["collections"][key] = items
         except Exception as exc:
             # Do not log tokens or message bodies. Preserve the error category
