@@ -5,6 +5,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - app_data:/app/data
     restart: unless-stopped
   db:
     image: postgres:16-alpine
@@ -22,3 +24,4 @@ services:
     restart: unless-stopped
 volumes:
   postgres_data:
+  app_data:
