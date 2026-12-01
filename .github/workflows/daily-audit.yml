@@ -1,0 +1,53 @@
+name: 10is Daily Sales Audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 09:15 Asia/Omsk (UTC+6) = 03:15 UTC
+    - cron: "15 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 10is-daily-sales-audit
+  cancel-in-progress: false
+
+jobs:
+  daily-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run read-only daily audit and send Telegram report
+        env:
+          AMO_BASE_URL: ${{ secrets.AMO_BASE_URL || 'https://10is.amocrm.ru' }}
+          AMO_CLIENT_ID: ${{ secrets.AMO_CLIENT_ID }}
+          AMO_CLIENT_SECRET: ${{ secrets.AMO_CLIENT_SECRET }}
+          AMO_REDIRECT_URI: ${{ secrets.AMO_REDIRECT_URI }}
+          AMO_AUTHORIZATION_CODE: ${{ secrets.AMO_AUTHORIZATION_CODE }}
+          AMO_TOKEN_BUNDLE: ${{ secrets.AMO_TOKEN_BUNDLE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GH_SECRETS_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -m app.main --daily-report
+          if [ -f data/amo_tokens.json ]; then
+            if [ -z "${GH_SECRETS_TOKEN:-}" ]; then
+              echo "GH_SECRETS_TOKEN is required to persist rotating amoCRM OAuth tokens."
+              exit 1
+            fi
+            printf '%s' "$GH_SECRETS_TOKEN" | gh auth login --with-token
+            gh secret set AMO_TOKEN_BUNDLE --repo "$GITHUB_REPOSITORY" < data/amo_tokens.json
+            echo "Updated rotating amoCRM token bundle in repository secrets."
+          fi
