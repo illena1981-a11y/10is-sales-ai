@@ -1,0 +1,20 @@
+name: Test Telegram connection
+on:
+  workflow_dispatch:
+jobs:
+  telegram-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            echo "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID secret is missing."
+            exit 1
+          fi
+          response="$(curl --silent --show-error --fail-with-body "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" -H "Content-Type: application/json" -d "$(jq -n --arg chat_id "$TELEGRAM_CHAT_ID" --arg text "10is Sales AI: подключение Telegram успешно." '{chat_id:$chat_id,text:$text}')")"
+          echo "$response" | jq -e '.ok == true' >/dev/null
+          echo "Telegram test message sent successfully."
