@@ -3,7 +3,7 @@ name: 10is Daily Sales Audit
 on:
   workflow_dispatch:
   schedule:
-    # 09:15 Asia/Omsk (UTC+6) = 03:15 UTC
+    # Telegram delivery: 09:15 Asia/Omsk (UTC+6) = 03:15 UTC.\n    # Report data period and CRM timestamps are calculated separately in Europe/Moscow.
     - cron: "15 3 * * *"
 
 permissions:
