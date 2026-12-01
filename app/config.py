@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "qwen/qwen3.8-27b"
     groq_base_url: str = "https://api.groq.com/openai/v1"
-    timezone: str = "Asia/Omsk"
+    timezone: str = "Europe/Moscow"
     report_hour: int = 9
     report_minute: int = 15
     workday_start: int = 9
