@@ -1,20 +1,45 @@
-name: Test Telegram connection
+name: Send 10is report to Telegram
 on:
   workflow_dispatch:
 jobs:
-  telegram-test:
+  send-report:
     runs-on: ubuntu-latest
     steps:
-      - name: Send test message
+      - name: Send report for 30 November 2026
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           set -euo pipefail
           if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
-            echo "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID secret is missing."
+            echo "Telegram secrets are missing."
             exit 1
           fi
-          response="$(curl --silent --show-error --fail-with-body "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" -H "Content-Type: application/json" -d "$(jq -n --arg chat_id "$TELEGRAM_CHAT_ID" --arg text "10is Sales AI: подключение Telegram успешно." '{chat_id:$chat_id,text:$text}')")"
+          message="$(cat <<'REPORT'
+          10is — тестовый отчет за 30.11.2026
+          Часовой пояс: Омск. Рабочее время: 09:00–22:00.
+
+          НОВЫЕ ЗАЯВКИ
+          • Первичная продажа: 3 сделки.
+          • Другая воронка: 1 сделка (Sun Tennis).
+          • Итого по найденным карточкам: 4.
+          • Все 3 новые сделки первичной продажи назначены Кристине Самойловой.
+          • Сделка из другой воронки назначена Надежде Новак.
+
+          РАБОТА С ЗАЯВКАМИ
+          • Одна заявка из Telegram поступила в 03:52 — вне рабочего времени. Ответ Кристины в 11:41; нарушение по времени реакции не фиксируем.
+          • По одной заявке из первичной продажи переписка в доступных чатах не обнаружена.
+          • По другой заявке чат привязан, но сообщения через выгрузку не вернулись.
+          • В сделке из другой воронки видна переписка, начатая ранее; как новая заявка 30 ноября она не анализировалась по диалогу.
+
+          КАЧЕСТВО И ВЫВОДЫ
+          • По одной доступной переписке менеджер уточнила имя, цель и формат занятий, но первое сообщение можно сделать более персональным: сначала представиться и обратиться к клиенту, затем задать вопросы.
+          • Нельзя достоверно посчитать оплаты, фактические посещения, продажи абонементов, причины отказов, задачи и просрочки: в текущей выгрузке этих данных недостаточно.
+          • Надежда Новак учитывается только в данных за 30 ноября; с 1 декабря в отчетах исключается.
+
+          ВАЖНО: это предварительный тестовый отчет по найденным карточкам amoCRM, а не полный KPI-аудит. Неполные данные не приравниваются к нулю.
+          REPORT
+          )"
+          response="$(curl --silent --show-error --fail-with-body "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" -H "Content-Type: application/json" -d "$(jq -n --arg chat_id "$TELEGRAM_CHAT_ID" --arg text "$message" '{chat_id:$chat_id,text:$text,disable_web_page_preview:true}')")"
           echo "$response" | jq -e '.ok == true' >/dev/null
-          echo "Telegram test message sent successfully."
+          echo "Report delivered to Telegram."
