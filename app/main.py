@@ -69,7 +69,6 @@ async def run_daily_report() -> None:
     required = {
         "TELEGRAM_BOT_TOKEN": settings.telegram_bot_token,
         "TELEGRAM_CHAT_ID": settings.telegram_chat_id,
-        "GROQ_API_KEY": settings.groq_api_key,
         "AMO_CLIENT_ID": settings.amo_client_id,
         "AMO_CLIENT_SECRET": settings.amo_client_secret,
         "AMO_REDIRECT_URI": settings.amo_redirect_uri,
