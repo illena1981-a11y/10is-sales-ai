@@ -12,8 +12,9 @@ class Settings(BaseSettings):
     amo_token_file: str = "data/amo_tokens.json"
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
-    openai_api_key: str = ""
-    openai_model: str = ""
+    xai_api_key: str = ""
+    xai_model: str = "grok-4.7"
+    xai_base_url: str = "https://api.x.ai/v1"
     timezone: str = "Asia/Omsk"
     report_hour: int = 9
     report_minute: int = 15
