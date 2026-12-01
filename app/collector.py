@@ -8,8 +8,8 @@ from zoneinfo import ZoneInfo
 from app.amo_client import AmoReadOnlyClient
 
 
-def day_bounds(report_date: date, timezone: str = "Asia/Omsk") -> tuple[int, int]:
-    """Return inclusive Unix timestamps for one local calendar day."""
+def day_bounds(report_date: date, timezone: str = "Europe/Moscow") -> tuple[int, int]:
+    """Return inclusive Unix timestamps for one Moscow calendar day by default."""
     tz = ZoneInfo(timezone)
     start = datetime.combine(report_date, time.min, tzinfo=tz)
     end = datetime.combine(report_date + timedelta(days=1), time.min, tzinfo=tz)
