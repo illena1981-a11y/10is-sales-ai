@@ -3,8 +3,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-    amo_base_url: str
-    amo_access_token: str = ""
+    amo_base_url: str = "https://10is.amocrm.ru"
+    amo_access_token: str = ""  # Legacy/manual fallback; prefer OAuth.
+    amo_client_id: str = ""
+    amo_client_secret: str = ""
+    amo_redirect_uri: str = ""
+    amo_authorization_code: str = ""
+    amo_token_file: str = "data/amo_tokens.json"
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
     openai_api_key: str = ""
